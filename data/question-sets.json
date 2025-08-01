@@ -1,0 +1,66 @@
+[
+  {
+    "id": "basic",
+    "title": "基本編（8問）",
+    "description": "日常でよくある怒りのシナリオです。初心者の方におすすめです。",
+    "file": "data/questions-basic.json",
+    "difficulty": "beginner",
+    "color": "#4A90E2"
+  },
+  {
+    "id": "school",
+    "title": "学校生活編（8問）",
+    "description": "学校で起こりがちな場面での対処法を学びます。",
+    "file": "data/questions-school.json",
+    "difficulty": "intermediate",
+    "color": "#F5A623"
+  },
+  {
+    "id": "family",
+    "title": "家族関係編（8問）",
+    "description": "兄弟や親との関係で起こる怒りの場面を扱います。",
+    "file": "data/questions-family.json",
+    "difficulty": "intermediate",
+    "color": "#E74C3C"
+  },
+  {
+    "id": "friendship",
+    "title": "友達関係編（8問）",
+    "description": "友達との関係で生じる様々な怒りの場面を学びます。",
+    "file": "data/questions-friendship.json",
+    "difficulty": "intermediate",
+    "color": "#2ECC71"
+  },
+  {
+    "id": "public",
+    "title": "公共の場編（8問）",
+    "description": "お店や電車など、公共の場での怒りのコントロールを学びます。",
+    "file": "data/questions-public.json",
+    "difficulty": "intermediate",
+    "color": "#3498DB"
+  },
+  {
+    "id": "sports",
+    "title": "スポーツ・遊び編（8問）",
+    "description": "スポーツや遊びの中で起こる競争や失敗に関する怒りを扱います。",
+    "file": "data/questions-sports.json",
+    "difficulty": "intermediate",
+    "color": "#FF6B35"
+  },
+  {
+    "id": "advanced",
+    "title": "発展編（8問）",
+    "description": "より複雑で難しい状況での怒りのコントロールを学びます。",
+    "file": "data/questions-advanced.json",
+    "difficulty": "advanced",
+    "color": "#7ED321"
+  },
+  {
+    "id": "challenge",
+    "title": "チャレンジ編（8問）",
+    "description": "高度な感情コントロールが必要な困難な場面を扱います。",
+    "file": "data/questions-challenge.json",
+    "difficulty": "advanced",
+    "color": "#9B59B6"
+  }
+]

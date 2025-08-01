@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>テスト - アンガーマネジメントゲーム</title>
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            padding: 20px;
+            background-color: #F8F9FA;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .scenario {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .scenario img {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .scenario-text {
+            flex: 1;
+        }
+        .options {
+            background: #E3F2FD;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .options ol {
+            margin: 10px 0;
+        }
+        .options li {
+            margin: 8px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+        }
+        button {
+            background: #4A90E2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #357ABD;
+        }
+        button:disabled {
+            background: #BDC3C7;
+            cursor: not-allowed;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 4px;
+            background: #DFF0D8;
+            border: 1px solid #D6E9C6;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>アンガーマネジメントゲーム</h1>
+        
+        <div class="status" id="status">読み込み中...</div>
+        
+        <div id="content">
+            <!-- コンテンツがここに表示されます -->
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <button id="nextBtn" onclick="nextStep()" disabled>次へ</button>
+            <button onclick="restart()" style="margin-left: 10px;">最初から</button>
+        </div>
+    </div>
+
+    <script>
+        let scenarios = [];
+        let currentIndex = 0;
+        let showingOptions = false;
+        
+        async function loadData() {
+            try {
+                document.getElementById('status').textContent = 'データを読み込んでいます...';
+                
+                const response = await fetch('data/questions.json');
+                if (!response.ok) {
+                    throw new Error(`HTTPエラー: ${response.status}`);
+                }
+                
+                scenarios = await response.json();
+                document.getElementById('status').textContent = `${scenarios.length}個のシナリオを読み込みました`;
+                
+                showScenario(0);
+                document.getElementById('nextBtn').disabled = false;
+                
+            } catch (error) {
+                document.getElementById('status').textContent = `エラー: ${error.message}`;
+                document.getElementById('status').style.background = '#F2DEDE';
+                document.getElementById('status').style.borderColor = '#EBCCD1';
+                console.error('データ読み込みエラー:', error);
+            }
+        }
+        
+        function showScenario(index) {
+            if (index >= scenarios.length) {
+                showCompletion();
+                return;
+            }
+            
+            const scenario = scenarios[index];
+            const content = document.getElementById('content');
+            
+            content.innerHTML = `
+                <div class="scenario">
+                    <img src="${scenario.image}" alt="シナリオ画像" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDIwMCAxNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMTUwIiBmaWxsPSIjRjhGOUZBIiBzdHJva2U9IiNFMkU4RjAiLz4KPHRleHQgeD0iMTAwIiB5PSI3NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+6Kqt44G/6L6844G/44KT</text>Cjwvc3ZnPg=='" />
+                    <div class="scenario-text">
+                        <h2>${scenario.title}</h2>
+                        <p>${scenario.description}</p>
+                        <div style="background: #E8F5E8; padding: 15px; border-radius: 4px; margin-top: 15px;">
+                            <strong>参加者の皆さんへ:</strong><br>
+                            このシナリオでの怒りレベル（0～5）をZoomチャットに送信してください。
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showingOptions = false;
+            document.getElementById('status').textContent = `シナリオ ${index + 1}/${scenarios.length}`;
+        }
+        
+        function showOptions(index) {
+            const scenario = scenarios[index];
+            const content = document.getElementById('content');
+            
+            const optionsHtml = scenario.options.map((option, i) => 
+                `<li>${i + 1}. ${option}</li>`
+            ).join('');
+            
+            content.innerHTML = `
+                <div class="options">
+                    <h2>対処法を選んでください</h2>
+                    <div style="background: #E8F5E8; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+                        <strong>参加者の皆さんへ:</strong><br>
+                        下の選択肢から一つ選んで、番号（1～4）をZoomチャットに送信してください。
+                    </div>
+                    <ol>
+                        ${optionsHtml}
+                        <li>4. その他（他の方法がある場合）</li>
+                    </ol>
+                </div>
+            `;
+            
+            showingOptions = true;
+            document.getElementById('status').textContent = `選択肢 ${index + 1}/${scenarios.length}`;
+        }
+        
+        function showCompletion() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h2 style="color: #7ED321;">お疲れ様でした！</h2>
+                    <p>すべてのシナリオが完了しました。</p>
+                </div>
+            `;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('status').textContent = '完了';
+        }
+        
+        function nextStep() {
+            if (!showingOptions) {
+                showOptions(currentIndex);
+            } else {
+                currentIndex++;
+                showScenario(currentIndex);
+            }
+        }
+        
+        function restart() {
+            currentIndex = 0;
+            showingOptions = false;
+            showScenario(0);
+            document.getElementById('nextBtn').disabled = false;
+        }
+        
+        // ページ読み込み時にデータを読み込み
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>

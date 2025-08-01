@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アンガーマネジメントゲーム</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>アンガーマネジメントゲーム</h1>
+        </header>
+        
+        <main class="main-content">
+            <div class="top-screen" id="topScreen">
+                <div class="welcome-section">
+                    <h2>アンガーマネジメント学習へようこそ</h2>
+                    <p>怒りの感情をコントロールする方法を一緒に学びましょう。<br>
+                    下から学習したいシナリオセットを選んでください。</p>
+                </div>
+                
+                <div class="question-sets" id="questionSets">
+                    <!-- 質問セットがここに動的に追加されます -->
+                </div>
+                
+                <div class="instructions-section">
+                    <h3>使用方法</h3>
+                    <ol>
+                        <li>学習したいシナリオセットを選択する</li>
+                        <li>シナリオを読んで、怒りレベル（0-5）をチャットに送信</li>
+                        <li>対処法を選んで、番号（1-4）をチャットに送信</li>
+                        <li>「次へ」ボタンで進行する</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="preview-screen" id="previewScreen" style="display: none;">
+                <div class="preview-header">
+                    <button id="backToTopButton" class="back-link">← TOP画面に戻る</button>
+                    <h2 id="previewTitle">問題一覧</h2>
+                </div>
+                
+                <div class="preview-content">
+                    <div class="preview-info" id="previewInfo">
+                        <!-- 選択されたセットの情報 -->
+                    </div>
+                    
+                    <div class="selection-controls">
+                        <div class="selection-header">
+                            <h3>問題選択</h3>
+                            <div class="selection-buttons">
+                                <button id="selectAllButton" class="selection-btn">全て選択</button>
+                                <button id="deselectAllButton" class="selection-btn">全て解除</button>
+                            </div>
+                        </div>
+                        <p class="selection-description">
+                            学習したい問題にチェックを入れてください。個別の問題だけでも学習できます。
+                        </p>
+                    </div>
+                    
+                    <div class="questions-preview" id="questionsPreview">
+                        <!-- 問題一覧がここに表示されます -->
+                    </div>
+                    
+                    <div class="preview-actions">
+                        <div class="selected-count" id="selectedCount">
+                            選択中: <span id="selectedCountNumber">0</span>問
+                        </div>
+                        <button id="startSessionButton" class="start-button" disabled>選択した問題で学習を開始</button>
+                        <button id="startAllButton" class="start-all-button">全ての問題で学習を開始</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="loading-state" id="loadingState" style="display: none;">
+                <p>読み込み中...</p>
+            </div>
+            
+            <div class="scenario-content" id="scenarioContent" style="display: none;">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <div class="progress-text" id="progressText">1 / 5</div>
+                </div>
+                
+                <div class="content-layout">
+                    <div class="image-section">
+                        <img id="scenarioImage" src="" alt="シナリオ画像" />
+                    </div>
+                    <div class="text-section">
+                        <div class="scenario-header">
+                            <h2 id="scenarioTitle"></h2>
+                            <button id="copyScenarioBtn" class="copy-btn session-copy" title="問題文をコピー">
+                                <svg class="copy-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="scenarioDescription"></p>
+                        <div class="instructions">
+                            <p><strong>参加者の皆さんへ:</strong></p>
+                            <p>このシナリオであなたの怒りレベルを0～5で評価し、チャットに送信してください。</p>
+                            <div class="anger-levels">
+                                <p><strong>怒りレベルの目安:</strong></p>
+                                <ul>
+                                    <li>0. 怒らない</li>
+                                    <li>1. 少し怒る</li>
+                                    <li>2. 怒る</li>
+                                    <li>3. かなり怒る</li>
+                                    <li>4. とても怒る</li>
+                                    <li>5. 激怒する</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="options-content" id="optionsContent" style="display: none;">
+                <div class="progress-bar" id="progressBar2">
+                    <div class="progress-fill" id="progressFill2"></div>
+                    <div class="progress-text" id="progressText2">1 / 5</div>
+                </div>
+                
+                <div class="options-section">
+                    <div class="options-header">
+                        <h2>対処法を選んでください</h2>
+                        <button id="copyOptionsBtn" class="copy-btn session-copy" title="選択肢をコピー">
+                            <svg class="copy-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="instructions">
+                        <p><strong>参加者の皆さんへ:</strong></p>
+                        <p>下の選択肢から一つ選んで、番号をチャットに送信してください。</p>
+                    </div>
+                    <ol id="optionsList" class="options-list">
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="completion-content" id="completionContent" style="display: none;">
+                <div class="completion-section">
+                    <h2>お疲れ様でした！</h2>
+                    <p>すべてのシナリオが完了しました。</p>
+                    <button id="restartButton" class="secondary-button">最初からやり直す</button>
+                </div>
+            </div>
+            
+            <div class="error-content" id="errorContent" style="display: none;">
+                <div class="error-section">
+                    <h2>エラーが発生しました</h2>
+                    <p id="errorMessage"></p>
+                    <button id="retryButton" class="secondary-button">再試行</button>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="app-footer">
+            <button id="backButton" class="back-button" style="display: none;">トップに戻る</button>
+            <button id="nextButton" class="next-button" style="display: none;">次へ</button>
+        </footer>
+    </div>
+    
+    <script src="scripts/app.js"></script>
+</body>
+</html>
